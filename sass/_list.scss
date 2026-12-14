@@ -69,10 +69,13 @@
 
 .page-desc-row {
   height: 30px;
-  display: flex;
-  align-items: center;
+  display: block;
+  overflow: hidden;
   font-size: 15px;
+  line-height: 30px;
   color: var(--c-text-sub);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 // 一覧のタグは縦にも高さを取れる（PC 2段まで）

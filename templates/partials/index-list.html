@@ -16,7 +16,7 @@
 <div class="chip-row chip-row--list">
   {% for t in tax.items | sort(attribute="name") %}
   <a href="{{ t.permalink }}" class="chip{% if selected_slug == t.slug %} is-selected{% endif %}">
-    <span class="chip-label">{{ t.name }}<span class="chip-count">{{ t.pages | length }}</span></span>
+    <span class="chip-label">{{ t.name }}</span><span class="chip-count">{{ t.pages | length }}</span>
   </a>
   {% endfor %}
 </div>

@@ -13,6 +13,7 @@
 // 表題欄の行に置くステータス印
 .status-stamp--inline {
   font-size: 12px;
+  white-space: nowrap;
 }
 
 // 関連記録の行は一覧の行の間隔と同じにする
@@ -53,5 +54,11 @@
 
   .card-grid--all {
     grid-template-columns: 1fr;
+  }
+
+  .row--m-simple {
+    .row-left {
+      width: auto;
+    }
   }
 }

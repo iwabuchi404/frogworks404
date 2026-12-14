@@ -92,12 +92,9 @@ html.js {
     }
   }
 
-  .menu-panel .menu-item {
-    opacity: 0;
-  }
-
   .menu-panel.is-open .menu-item {
-    animation: appear var(--f) steps(1, end) both;
+    opacity: 1;
+    animation: appear var(--f) steps(1, start) both;
   }
 
   .menu-panel.is-open .menu-item:nth-child(1) { animation-delay: 500ms; }

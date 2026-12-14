@@ -22,7 +22,8 @@
 
   @media (max-width: 1215px) {
     width: auto;
-    height: 160px;
+    height: 158px;
+    flex: none;
     border-right: none;
     padding: 15px 16px;
   }
@@ -63,6 +64,10 @@
     font-size: 22px;
     letter-spacing: 0.03em;
   }
+
+  @media (max-width: 351px) {
+    font-size: 20px;
+  }
 }
 
 .title-lead-row {
@@ -70,11 +75,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+
+  a {
+    flex: none;
+  }
 }
 
 .title-sub {
+  min-width: 0;
+  overflow: hidden;
   font-size: 15px;
   color: var(--c-text-sub);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .title-right {
@@ -84,7 +98,7 @@
 
   @media (max-width: 1215px) {
     width: auto;
-    flex: 1;
+    flex: none;
   }
 }
 
@@ -121,6 +135,74 @@
 .title-row-value {
   font-size: 14px;
   color: var(--c-ink);
+}
+
+.title-row--links {
+  display: none;
+}
+
+.title-row--rev {
+  border-bottom: none;
+}
+
+.title-row-links {
+  display: flex;
+  gap: 8px;
+
+  a {
+    color: var(--c-ink);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+}
+
+// トップの表題欄は、モバイルでは項目を2列×2行に畳む
+@media (max-width: 1215px) {
+  .title-block:not(.title-block--entry) .title-right {
+    height: 96px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .title-block:not(.title-block--entry) .title-band {
+    grid-column: 1 / -1;
+  }
+
+  .title-block:not(.title-block--entry) .title-row {
+    padding: 0 12px;
+  }
+
+  .title-block:not(.title-block--entry) .title-row--drawn {
+    display: none;
+  }
+
+  .title-block:not(.title-block--entry) .title-row--links {
+    display: flex;
+  }
+
+  .title-block:not(.title-block--entry) .title-row--entries,
+  .title-block:not(.title-block--entry) .title-row--rev {
+    border-right: 1px solid var(--c-rule-faint);
+  }
+
+  .title-block:not(.title-block--entry) .title-row--rev {
+    border-bottom: none;
+  }
+
+  .title-block:not(.title-block--entry) .title-row-label {
+    flex: none;
+  }
+
+  .title-block:not(.title-block--entry) .title-row-value {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }
 
 // ── 区画見出し ─────────────────────────────────────────────────────────
@@ -401,6 +483,7 @@
     width: auto;
     height: 192px;
     margin-top: 0;
+    order: 2;
   }
 }
 
@@ -411,8 +494,7 @@
   flex-direction: column;
 
   @media (max-width: 1215px) {
-    margin-top: 32px;
-    min-height: 0;
+    display: contents;
   }
 }
 
@@ -426,6 +508,7 @@
 
   @media (max-width: 1215px) {
     gap: 12px;
+    order: 1;
   }
 }
 
@@ -470,6 +553,7 @@
     height: 64px;
     font-size: 19px;
     margin-top: 32px;
+    order: 3;
   }
 }
 
@@ -487,7 +571,7 @@
   text-align: left;
 
   @media (max-width: 1215px) {
-    margin-top: 32px;
+    order: 4;
   }
 }
 
@@ -496,6 +580,10 @@
   display: flex;
   align-items: center;
   font-size: 15px;
+
+  @media (max-width: 1215px) {
+    order: 5;
+  }
 }
 
 .ledger-row {

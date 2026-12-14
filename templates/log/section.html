@@ -9,6 +9,6 @@
 {% set h1 = section.title | default(value="記録一覧") %}
 {% set shown = m::entries_n(log=log_section) %}
 {% set total_entries = m::entries_n(log=log_section) %}
-{% set desc = "制作と実験の記録。新しい順に、すべての記録を1ページに並べています。" %}
+{% set desc = "新しい順に、すべての記録を並べています。" %}
 {% include "partials/index-list.html" %}
 {% endblock content %}

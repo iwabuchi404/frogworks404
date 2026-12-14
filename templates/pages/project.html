@@ -37,7 +37,7 @@
     {% if page.updated %}
     <div class="title-row"><span class="title-row-label">REV.</span><span class="title-row-value">{{ page.updated | date(format="%Y.%m") }}</span></div>
     {% endif %}
-    <div class="title-row"><span class="title-row-label">STATUS</span><span class="title-row-value status-stamp status-stamp--inline">{{ status_print }}</span></div>
+    <div class="title-row title-row--wide"><span class="title-row-label">STATUS</span><span class="title-row-value status-stamp status-stamp--inline">{{ status_print }}</span></div>
     {% if page_tags | length > 0 %}
     <div class="title-row title-row--full"><span class="title-row-label">TAGS</span><span class="title-row-value">{% for t in page_tags %}{{ t }}{% if not loop.last %} · {% endif %}{% endfor %}</span></div>
     {% endif %}

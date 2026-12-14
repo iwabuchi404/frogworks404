@@ -22,10 +22,11 @@
   </div>
   <div class="title-right">
     <div class="title-band">SHEET 404</div>
-    <div class="title-row"><span class="title-row-label">DRAWN BY</span><span class="title-row-value">{{ config.title }}</span></div>
-    <div class="title-row"><span class="title-row-label">ENTRIES</span><span class="title-row-value">{{ m::entries_n(log=log_section) }}</span></div>
-    <div class="title-row"><span class="title-row-label">SINCE</span><span class="title-row-value">{{ log_section.pages | last | get(key="date", default=now()) | date(format="%Y.%m") }}</span></div>
-    <div class="title-row"><span class="title-row-label">REV.</span><span class="title-row-value">{{ log_section.pages | first | get(key="date", default=now()) | date(format="%Y.%m") }}</span></div>
+    <div class="title-row title-row--drawn"><span class="title-row-label">DRAWN BY</span><span class="title-row-value">{{ config.title }}</span></div>
+    <div class="title-row title-row--entries"><span class="title-row-label">ENTRIES</span><span class="title-row-value">{{ m::entries_n(log=log_section) }}</span></div>
+    <div class="title-row title-row--since"><span class="title-row-label">SINCE</span><span class="title-row-value">{{ log_section.pages | last | get(key="date", default=now()) | date(format="%Y.%m") }}</span></div>
+    <div class="title-row title-row--rev"><span class="title-row-label">REV.</span><span class="title-row-value">{{ log_section.pages | first | get(key="date", default=now()) | date(format="%Y.%m") }}</span></div>
+    <div class="title-row title-row--links"><span class="title-row-label">LINKS</span><span class="title-row-value title-row-links">{% if config.extra.github %}<a href="{{ config.extra.github }}" target="_blank" rel="noopener noreferrer">GH ↗</a>{% endif %}{% if config.extra.x %}<a href="{{ config.extra.x }}" target="_blank" rel="noopener noreferrer">X ↗</a>{% endif %}</span></div>
   </div>
 </header>
 
