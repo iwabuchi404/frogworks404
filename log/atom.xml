@@ -5,8 +5,130 @@
     <link rel="self" type="application/atom+xml" href="https://frog404.work/log/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://frog404.work/log/"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-11-22T00:00:00+00:00</updated>
+    <updated>2026-12-27T00:00:00+00:00</updated>
     <id>https://frog404.work/log/atom.xml</id>
+    <entry xml:lang="ja">
+        <title>Whisperがちょっと重くて止まっていた文字起こしアプリを、新しい日本語モデルで作り直した</title>
+        <published>2026-12-27T00:00:00+00:00</published>
+        <updated>2026-12-27T00:00:00+00:00</updated>
+        
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://frog404.work/log/2026-12-27-koenote/"/>
+        <id>https://frog404.work/log/2026-12-27-koenote/</id>
+        
+        <content type="html" xml:base="https://frog404.work/log/2026-12-27-koenote/">&lt;blockquote&gt;
+&lt;p&gt;この記事は&lt;a href=&quot;https:&#x2F;&#x2F;zenn.dev&#x2F;frogworks404&#x2F;articles&#x2F;d499ebaf4e5430&quot;&gt;Zennに掲載した記事&lt;&#x2F;a&gt;の転載です。&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;p&gt;ローカルのPCだけで動く、「KoeNote」という日本語の文字起こしアプリを作っています。&lt;&#x2F;p&gt;
+&lt;p&gt;紹介ページ: &lt;a href=&quot;https:&#x2F;&#x2F;iwabuchi404.github.io&#x2F;koe-note-lp&#x2F;?utm_source=blog&quot;&gt;KoeNote&lt;&#x2F;a&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;&#x2F;uploads&#x2F;2026&#x2F;12&#x2F;koenote-main.png&quot; alt=&quot;KoeNoteの画面&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;最初はWhisperで作りました。悪くはなかったのですが、精度と軽さがもうちょっと何とかなるといいな、と思ったまま、しばらく開発が止まっていました。&lt;&#x2F;p&gt;
+&lt;p&gt;最近になって調べ直すと、新しい音声認識モデルがたくさん出ていました。ありがたい反面、多すぎてどれがいいのか分からない状態でした。AIに何度も調べてもらい、いけそうなものを実装しました。&lt;&#x2F;p&gt;
+&lt;p&gt;結果として、普段使いのミニPCで、録音した10分の会議の文字起こしが約3分から約7秒になりました。この記事は、そこまでの過程と、今の時点で選んだモデルの話です。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;whisperhae-kunaikedo-moushao-siqing-kusitai&quot;&gt;Whisperは悪くないけど、もう少し軽くしたい&lt;&#x2F;h2&gt;
+&lt;p&gt;動かしたかったのは普段使いのサブPCです。専用のGPUがないミニPCや普通のノートPCで、手軽にローカルで動かせる文字起こしアプリが欲しいというのが作り始めた動機の1つでした。&lt;&#x2F;p&gt;
+&lt;p&gt;最初に使っていたのはfaster-whisperです。モデルはKotoba-Whisperを中心に、Whisperのsmall、medium、largeにも切り替えられるようにしていました。&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;small&lt;&#x2F;strong&gt;: 軽いけれど、日本語の精度が厳しい&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;medium、Kotoba-Whisper&lt;&#x2F;strong&gt;: 精度は上がるけれど、ちょっと重い&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;large&lt;&#x2F;strong&gt;: 精度は魅力的だけれど、専用GPUのない環境では現実的ではない&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;しかも、やりたかったのはGoogle MeetやDiscordなどをつなぎながらの文字起こしです。通話アプリと同時に長時間録音するので、余計に重く感じました。&lt;&#x2F;p&gt;
+&lt;p&gt;使えないほどではないけど、どのサイズを選んでも微妙に納得できない。ほかによさそうなものも見つからず、そこで止まってました。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;jiu-siburinidiao-betara-duo-sugitefen-karanai&quot;&gt;久しぶりに調べたら、多すぎて分からない&lt;&#x2F;h2&gt;
+&lt;p&gt;2026年の秋に調べ直すと、状況がかなり変わっていました。Qwen3-ASR、Parakeet、Nemotron、VibeVoice、Haas-ja、Kanariaと、知らない名前が次々に出てきます。&lt;&#x2F;p&gt;
+&lt;p&gt;AIに聞けば整理してくれるのですが、聞くたびに一番のおすすめが変わります。&lt;&#x2F;p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;時期&lt;&#x2F;th&gt;&lt;th&gt;その時のおすすめ&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;10月初め&lt;&#x2F;td&gt;&lt;td&gt;VibeVoice-ASR-Streaming&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;11月中旬&lt;&#x2F;td&gt;&lt;td&gt;Nemotron 3.5 ASR&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;同じ日、ベンチマークのデータを求めたあと&lt;&#x2F;td&gt;&lt;td&gt;Parakeet（日本語版）など&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;12月中旬&lt;&#x2F;td&gt;&lt;td&gt;Kanaria、Haas-ja、Cohere Transcribe 2.0&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;p&gt;では精度の数値で選べばいいかというと、それも簡単ではありません。11モデルを同じ条件で測った&lt;a href=&quot;https:&#x2F;&#x2F;zenn.dev&#x2F;yukobayashi500&#x2F;articles&#x2F;849115a7c596f7&quot;&gt;比較記事&lt;&#x2F;a&gt;では、読み上げ音声で1位のQwen3-ASR 1.7Bが、テレビ放送の音声では8位でした。&lt;a href=&quot;https:&#x2F;&#x2F;neosophie.com&#x2F;ja&#x2F;blog&#x2F;20260226-japanese-asr-benchmark&quot;&gt;別の比較&lt;&#x2F;a&gt;では、バラエティやドラマを含む音声で、同じモデルが1位になっています。&lt;&#x2F;p&gt;
+&lt;p&gt;自分でも合成音声8件で試しましたが、Parakeetの誤り率が1.2%、Qwen3-ASR 0.6Bが1.6%でした。どちらもほとんど間違えないので、決め手になりません。&lt;&#x2F;p&gt;
+&lt;p&gt;「これが一番」を探すのは、途中であきらめました。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;ikesoudatutanoha-speech-cppdedong-kumoderu&quot;&gt;いけそうだったのは、speech.cppで動くモデル&lt;&#x2F;h2&gt;
+&lt;p&gt;代わりに考えたのが、専用GPUのないPCで無理なく動くかどうかです。PyTorchやCUDAが前提のモデルは、この時点で候補から外れます。&lt;&#x2F;p&gt;
+&lt;p&gt;そこで見つけたのが&lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;nyosegawa&#x2F;speech.cpp&quot;&gt;speech.cpp&lt;&#x2F;a&gt;です。Pythonなしで動き、日本語のモデルにいくつも対応しています。Electronからは子プロセスとして起動し、HTTPで音声を渡せば済みます。&lt;&#x2F;p&gt;
+&lt;p&gt;同じ仕組みの上でモデルを入れ替えられるので、1つに決め打ちしなくてよくなったのも助かりました。どれがいいか分からないなら、入れ替えられるようにしておけばいいわけです。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;ji-ding-hakanarianisita&quot;&gt;既定はKanariaにした&lt;&#x2F;h2&gt;
+&lt;p&gt;12月中旬の時点で、speech.cppには15個の音声認識モデルがありました。既定の候補に残ったのは次の3つです。&lt;&#x2F;p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;モデル&lt;&#x2F;th&gt;&lt;th&gt;ファイル&lt;&#x2F;th&gt;&lt;th&gt;メモリ&lt;&#x2F;th&gt;&lt;th&gt;処理速度&lt;&#x2F;th&gt;&lt;th&gt;CER&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Kanaria v1.0（Q8_0）&lt;&#x2F;td&gt;&lt;td&gt;0.28GB&lt;&#x2F;td&gt;&lt;td&gt;0.41GiB&lt;&#x2F;td&gt;&lt;td&gt;156倍速&lt;&#x2F;td&gt;&lt;td&gt;6.28%&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;Haas-ja v1.0（Q8_0）&lt;&#x2F;td&gt;&lt;td&gt;0.66GB&lt;&#x2F;td&gt;&lt;td&gt;0.74GiB&lt;&#x2F;td&gt;&lt;td&gt;205倍速&lt;&#x2F;td&gt;&lt;td&gt;6.13%&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;Cohere Transcribe 2.0（Q4_K）&lt;&#x2F;td&gt;&lt;td&gt;1.22GB&lt;&#x2F;td&gt;&lt;td&gt;1.33GiB&lt;&#x2F;td&gt;&lt;td&gt;52.5倍速&lt;&#x2F;td&gt;&lt;td&gt;5.77%&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;p&gt;いずれもspeech.cppの公式ドキュメントの値です。メモリと速度はApple M5で測ったものらしいので、WindowsのPCでは変わります。CERは文字の誤り率で、低いほど良い値です。5つの公開データを合わせたasr-ja-benchで測られています。&lt;&#x2F;p&gt;
+&lt;p&gt;KanariaとCohereの差は約0.5ポイントです。1,000文字あたりにすると5文字ほどで、その代わりファイルは4倍以上、メモリは3倍以上になります。&lt;&#x2F;p&gt;
+&lt;p&gt;アプリを初めて起動した人は、まずモデルをダウンロードするので、ファイルの小ささも重要です。精度を最優先にはせず、速さ、サイズ、メモリとのバランスで考えて、既定はKanariaにしました。&lt;&#x2F;p&gt;
+&lt;p&gt;ライセンスで外したものもあります。KLab-ASRは精度も速度も良かったのですが、非商用限定でした。仕事の会議で使われる可能性も考えると、一覧に出すのは避けたほうがよいと判断しました。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;14ge-bing-bezu-3tukaraxuan-ndemorau&quot;&gt;14個並べず、3つから選んでもらう&lt;&#x2F;h2&gt;
+&lt;p&gt;とはいえ、精度を優先したい人もいるはずなので、KLab-ASRを除いた14個はどれも使えるようにしました。ただ、最初の画面には並べていません。&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;軽量・低負荷&lt;&#x2F;strong&gt;: Kanaria v1.0&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;中精度・中負荷&lt;&#x2F;strong&gt;: Haas-ja v1.0&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;高精度・高負荷&lt;&#x2F;strong&gt;: Cohere Transcribe 2.0（Q4_K）&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;モデル名や量子化の種類を知らなくても選べるように、PCへの負担と精度で分けました。全部のモデルから選びたい人には、詳細設定を用意しています。&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;&#x2F;uploads&#x2F;2026&#x2F;12&#x2F;koenote-model-easy.png&quot; alt=&quot;モデルのかんたん設定&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;img src=&quot;&#x2F;uploads&#x2F;2026&#x2F;12&#x2F;koenote-model-detail.png&quot; alt=&quot;モデルの詳細設定&quot; &#x2F;&gt;&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;shi-zhuang-sitekaraqi-duitakoto&quot;&gt;実装してから気づいたこと&lt;&#x2F;h2&gt;
+&lt;h3 id=&quot;sabupcdece-ruto-yue-3fen-gayue-7miao-ninatuta&quot;&gt;サブPCで測ると、約3分が約7秒になった&lt;&#x2F;h3&gt;
+&lt;p&gt;実際の会議の録音10分をサブPCで文字起こしして測りました。サブPCはミニPCで、CPUはハイスペックなノートPCにも使われることもあるRyzen7 7840HSです。専用GPUはなく、iGPUとしてRadeon 780Mが内蔵されています。&lt;&#x2F;p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;モデル&lt;&#x2F;th&gt;&lt;th&gt;動かした場所&lt;&#x2F;th&gt;&lt;th&gt;処理時間&lt;&#x2F;th&gt;&lt;th&gt;速さ&lt;&#x2F;th&gt;&lt;th&gt;最大メモリ&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Kotoba-Whisper v2.0（以前の構成）&lt;&#x2F;td&gt;&lt;td&gt;CPUのみ&lt;&#x2F;td&gt;&lt;td&gt;186.1秒&lt;&#x2F;td&gt;&lt;td&gt;3.2倍速&lt;&#x2F;td&gt;&lt;td&gt;1,136MB&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;Kanaria v1.0&lt;&#x2F;td&gt;&lt;td&gt;内蔵GPU&lt;&#x2F;td&gt;&lt;td&gt;6.9秒&lt;&#x2F;td&gt;&lt;td&gt;86.8倍速&lt;&#x2F;td&gt;&lt;td&gt;566MB&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;Haas-ja v1.0&lt;&#x2F;td&gt;&lt;td&gt;内蔵GPU&lt;&#x2F;td&gt;&lt;td&gt;6.4秒&lt;&#x2F;td&gt;&lt;td&gt;94.1倍速&lt;&#x2F;td&gt;&lt;td&gt;935MB&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;Kanaria v1.0&lt;&#x2F;td&gt;&lt;td&gt;CPUのみ&lt;&#x2F;td&gt;&lt;td&gt;37.1秒&lt;&#x2F;td&gt;&lt;td&gt;16.2倍速&lt;&#x2F;td&gt;&lt;td&gt;419MB&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;Haas-ja v1.0&lt;&#x2F;td&gt;&lt;td&gt;CPUのみ&lt;&#x2F;td&gt;&lt;td&gt;48.1秒&lt;&#x2F;td&gt;&lt;td&gt;12.5倍速&lt;&#x2F;td&gt;&lt;td&gt;853MB&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;p&gt;どれもアプリと同じように30秒ごとに区切って処理し、3回測った中央値です。録音は1本だけなので、ほかの音声では変わると思います。&lt;&#x2F;p&gt;
+&lt;p&gt;以前の構成と今の既定（Kanariaを内蔵GPUで動かした場合）を比べると、約27倍の差がありました。ただ、これはモデルを替えた効果だけではありません。&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;モデルの違い&lt;&#x2F;strong&gt;: 同じCPUだけで比べると、KanariaはKotoba-Whisperの約5倍速く、メモリは4割弱&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;strong&gt;動かす場所の違い&lt;&#x2F;strong&gt;: Kanariaを内蔵GPUで動かすと、CPUだけのときよりさらに5倍以上速い&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;以前のfaster-whisperは、CPUだけで動かす設定でした。speech.cppのWindows版は、使えるGPUがあれば内蔵のものでも自動で使います。モデルと動かす場所の両方が変わって、この差になったわけです。&lt;&#x2F;p&gt;
+&lt;p&gt;7840HSの内蔵GPUは、ノートPC向けのCPUの中では強いほうです。それに、同じCPUでも、ノートPCは電力や冷却の都合でもう少し遅くなるかもしれません。それでも普通のノートPCでも実用的なスピードで動くと思います。手元のミニPCではCPUだけで10分の録音が1分かからずに終わりました。&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;haas-jagazhong-kugan-zitanoha-su-sanoseidehanasasou&quot;&gt;Haas-jaが重く感じたのは、速さのせいではなさそう&lt;&#x2F;h3&gt;
+&lt;p&gt;テストで使い比べていたとき、Haas-jaのほうが少し重い印象がありました。ところが測ってみると、内蔵GPUではHaas-jaのほうがわずかに速いです。&lt;&#x2F;p&gt;
+&lt;p&gt;違いが大きかったのはメモリで、内蔵GPUではKanariaの約1.7倍、CPUだけなら約2倍使っていました。重く感じた理由はこちらかもしれません。&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;jian-wei-efang-yori-shu-kifang-nowei-igamu-li-tuta&quot;&gt;間違え方より、書き方の違いが目立った&lt;&#x2F;h3&gt;
+&lt;p&gt;結果を見比べると、表記のくせがはっきり分かれました。&lt;&#x2F;p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;&lt;&#x2F;th&gt;&lt;th&gt;Kanaria&lt;&#x2F;th&gt;&lt;th&gt;Haas-ja&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;英単語&lt;&#x2F;td&gt;&lt;td&gt;カタカナ（ピーアール）&lt;&#x2F;td&gt;&lt;td&gt;アルファベット（PR）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;数字&lt;&#x2F;td&gt;&lt;td&gt;漢数字（二百）&lt;&#x2F;td&gt;&lt;td&gt;算用数字（200）&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;p&gt;Kanariaは「えーと」のような言葉も残す傾向が強く、そのまま議事録として読むなら、Haas-jaのほうが読みやすい場面もありそうです。速さやCERの数字だけを見ていると、ここには気づけないポイントです。&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;xuan-ndazhi-hou-ni-mataxin-siimoderugachu-ta&quot;&gt;選んだ直後に、また新しいモデルが出た&lt;&#x2F;h3&gt;
+&lt;p&gt;12月19日のspeech.cpp v0.20.0で、Haas-ja v1.5が使えるようになりました。&lt;&#x2F;p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;モデル&lt;&#x2F;th&gt;&lt;th&gt;ファイル&lt;&#x2F;th&gt;&lt;th&gt;メモリ&lt;&#x2F;th&gt;&lt;th&gt;CER&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Haas-ja v1.5（Q4_K）&lt;&#x2F;td&gt;&lt;td&gt;0.38GB&lt;&#x2F;td&gt;&lt;td&gt;0.50GiB&lt;&#x2F;td&gt;&lt;td&gt;5.22%&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;Cohere Transcribe 2.0（Q4_K）&lt;&#x2F;td&gt;&lt;td&gt;1.22GB&lt;&#x2F;td&gt;&lt;td&gt;1.33GiB&lt;&#x2F;td&gt;&lt;td&gt;5.77%&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;p&gt;同じベンチマークで、「高精度・高負荷」に置いたCohereより小さく、誤りも少なくなっています。おそらく今後も定期的に新しいモデルが登場すると思うので、かんたん設定の3択の中身は、定期的な見直しが必要かもしれません。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;matome&quot;&gt;まとめ&lt;&#x2F;h2&gt;
+&lt;p&gt;Whisperで止まっていたところから、普段使いのミニPCで軽く動かせるところまでは来ました。&lt;&#x2F;p&gt;
+&lt;p&gt;一番いいモデルがどれかは、結局よく分かっていません。選んだそばから新しいものが出るので、しばらくはこの状態が続きそうです。今は、軽さと精度のバランスがよさそうなものを既定にして、あとから入れ替えられるようにしておく、くらいがちょうどいいと思っています。&lt;&#x2F;p&gt;
+&lt;hr &#x2F;&gt;
+&lt;p&gt;KoeNoteはWindows用の録音・文字起こしアプリです。初回にモデルをダウンロードした後はオフラインで動きます。無料で使えるので使ってみてもらえると嬉しいです。&lt;&#x2F;p&gt;
+&lt;p&gt;ソースコードはMITで公開しています。&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Microsoft Store: &lt;a href=&quot;https:&#x2F;&#x2F;apps.microsoft.com&#x2F;detail&#x2F;9pjnqcb1fgnd?cid=blog&quot;&gt;KoeNoteを入手（無料）&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
+&lt;li&gt;紹介ページ: &lt;a href=&quot;https:&#x2F;&#x2F;iwabuchi404.github.io&#x2F;koe-note-lp&#x2F;?utm_source=blog&quot;&gt;KoeNote&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
+&lt;li&gt;GitHub: &lt;a href=&quot;https:&#x2F;&#x2F;github.com&#x2F;iwabuchi404&#x2F;koe-note&quot;&gt;iwabuchi404&#x2F;koe-note&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
+&lt;li&gt;製作物ページ: &lt;a href=&quot;&#x2F;projects&#x2F;koenote&#x2F;&quot;&gt;KoeNote&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="ja">
         <title>10年前に挫折したOCamlで、WebUIランタイム「ocaml-webui」を作っている話</title>
         <published>2026-11-22T00:00:00+00:00</published>

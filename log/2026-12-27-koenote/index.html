@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whisperがちょっと重くて止まっていた文字起こしアプリを、新しい日本語モデルで作り直した — frogworks404</title>
+
+  
+  <meta name="description" content="ローカルで動く文字起こしアプリKoeNoteのモデルをWhisperから替え、専用GPUのないミニPCで10分の録音が約3分から約7秒になるまでの記録">
+  
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <link rel="canonical" href="https://frog404.work/log/2026-12-27-koenote/">
+  <link rel="alternate" type="application/atom+xml" title="frogworks404 · 記録" href="https://frog404.work/log/atom.xml">
+  <meta property="og:site_name" content="frogworks404">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Whisperがちょっと重くて止まっていた文字起こしアプリを、新しい日本語モデルで作り直した">
+  <meta property="og:description" content="ローカルで動く文字起こしアプリKoeNoteのモデルをWhisperから替え、専用GPUのないミニPCで10分の録音が約3分から約7秒になるまでの記録">
+  <meta property="og:url" content="https://frog404.work/log/2026-12-27-koenote/">
+  <link rel="icon" href="https://frog404.work/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="https://frog404.work/apple-touch-icon.png">
+  
+  
+  <meta property="og:image" content="https://frog404.work/uploads/2026/12/koenote-main.png">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Whisperがちょっと重くて止まっていた文字起こしアプリを、新しい日本語モデルで作り直した">
+  <meta name="twitter:description" content="ローカルで動く文字起こしアプリKoeNoteのモデルをWhisperから替え、専用GPUのないミニPCで10分の録音が約3分から約7秒になるまでの記録">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://frog404.work/main.css">
+
+  
+  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GXV2EYXZYE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-GXV2EYXZYE');
+  </script>
+  
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+<script src="https://frog404.work/js/menu.js" defer></script>
+
+<div class="frame">
+
+  
+  <aside class="binding" aria-label="サイトナビゲーション">
+    <a href="https://frog404.work" class="binding-logo">frogworks404</a>
+
+    <div class="binding-label">PAGES</div>
+    <nav class="binding-nav">
+      <a href="https://frog404.work" class="binding-link">表紙</a>
+      <a href="https://frog404.work/log" class="binding-link is-current" aria-current="page">記録一覧</a>
+      <a href="https://frog404.work/projects" class="binding-link">製作物</a>
+      <a href="https://frog404.work/pages/about" class="binding-link">About</a>
+    </nav>
+
+    <div class="binding-bottom">
+      <div class="binding-label">LINKS</div>
+      <nav class="binding-nav binding-nav--mono">
+        <a href="https:&#x2F;&#x2F;github.com&#x2F;iwabuchi404" class="binding-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https:&#x2F;&#x2F;x.com&#x2F;frogworks404" class="binding-link" target="_blank" rel="noopener noreferrer">X ↗</a>
+        
+      </nav>
+    </div>
+  </aside>
+
+  
+  <header class="m-head">
+    <a href="https://frog404.work" class="m-head-logo">frogworks404</a>
+
+    
+      
+    
+    
+      <span class="m-head-code">No.013</span>
+    
+    <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="menu-toggle-label">MENU</span><span class="menu-toggle-icon" aria-hidden="true">≡</span>
+    </button>
+  </header>
+
+  
+  
+<nav id="mobile-menu" class="menu-panel" aria-label="メニュー" hidden>
+  <div class="menu-label">INDEX</div>
+  <div class="menu-items">
+    <a href="https://frog404.work" class="menu-item">
+      <span class="menu-no">00</span><span class="menu-name">表紙</span><span class="menu-meta">—</span>
+    </a>
+    <a href="https://frog404.work/log" class="menu-item is-current">
+      <span class="menu-no">01</span><span class="menu-name">記録一覧</span><span class="menu-meta">013</span>
+    </a>
+    <a href="https://frog404.work/projects" class="menu-item">
+      <span class="menu-no">02</span><span class="menu-name">製作物</span><span class="menu-meta">10</span>
+    </a>
+    <a href="https://frog404.work/pages/about" class="menu-item">
+      <span class="menu-no">03</span><span class="menu-name">About</span><span class="menu-meta">—</span>
+    </a>
+  </div>
+
+  <div class="menu-label menu-label--links">LINKS</div>
+  <div class="menu-links">
+    <a href="https:&#x2F;&#x2F;github.com&#x2F;iwabuchi404" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <a href="https:&#x2F;&#x2F;x.com&#x2F;frogworks404" target="_blank" rel="noopener noreferrer">X ↗</a>
+    <a href="https://frog404.work/log/atom.xml" target="_blank" rel="noopener noreferrer">RSS ↗</a>
+  </div>
+
+  <div class="menu-colophon">
+    <div class="menu-colophon-band">frogworks404</div>
+    <div class="menu-colophon-row"><span>ENTRIES</span><span>013</span></div>
+    <div class="menu-colophon-row"><span>SINCE</span><span>2024.01</span></div>
+    <div class="menu-colophon-row"><span>REV.</span><span>2026.12</span></div>
+  </div>
+</nav>
+
+
+  
+  <main class="sheet">
+    
+
+
+
+
+
+
+  
+    
+      
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+
+
+
+
+  
+    
+  
+
+
+
+
+
+
+  
+    
+    
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+<header class="title-block title-block--entry">
+  <div class="title-left">
+    <div class="title-crumb-row">
+      <a href="https://frog404.work" class="title-crumb-link">SHEET 404</a>
+      <span class="title-crumb-sep">/</span>
+      <a href="https://frog404.work/log" class="title-crumb-link">INDEX</a>
+      <span class="title-crumb-sep">/</span>
+      <span class="title-crumb">No.013</span>
+    </div>
+    <h1 class="entry-title-heading">Whisperがちょっと重くて止まっていた文字起こしアプリを、新しい日本語モデルで作り直した</h1>
+    <div class="entry-lead-row">ローカルで動く文字起こしアプリKoeNoteのモデルをWhisperから替え、専用GPUのないミニPCで10分の録音が約3分から約7秒になるまでの記録</div>
+  </div>
+  <div class="title-right title-right--entry">
+    <div class="title-band">ENTRY 013</div>
+    <div class="title-row"><span class="title-row-label">DATE</span><span class="title-row-value">2026.12.27</span></div>
+    <div class="title-row"><span class="title-row-label">REV.</span><span class="title-row-value">—</span></div>
+    
+    <div class="title-row"><span class="title-row-label">TAG</span><span class="title-row-value title-row-link"><a href="https://frog404.work/tags/developer-tools/" class="row-tag-link">developer-tools</a></span></div>
+    
+    
+    <div class="title-row title-row--full"><span class="title-row-label">PROJECT</span><span class="title-row-value title-row-link"><a href="https:&#x2F;&#x2F;frog404.work&#x2F;projects&#x2F;koenote&#x2F;" class="row-tag-link">KoeNote</a></span></div>
+    
+    <div class="title-row"><span class="title-row-label">READ</span><span class="title-row-value">≈ 15 min</span></div>
+  </div>
+</header>
+
+
+<div class="article-frame">
+  <article class="prose">
+    
+    <nav class="toc toc--aside" aria-label="目次">
+      <div class="toc-label">CONTENTS</div>
+      <ul class="toc-list">
+        
+        
+        <li class="toc-item toc-item--h2">
+          <a href="#whisperhae-kunaikedo-moushao-siqing-kusitai" class="toc-link">Whisperは悪くないけど、もう少し軽くしたい</a>
+          
+        </li>
+        
+        
+        
+        <li class="toc-item toc-item--h2">
+          <a href="#jiu-siburinidiao-betara-duo-sugitefen-karanai" class="toc-link">久しぶりに調べたら、多すぎて分からない</a>
+          
+        </li>
+        
+        
+        
+        <li class="toc-item toc-item--h2">
+          <a href="#ikesoudatutanoha-speech-cppdedong-kumoderu" class="toc-link">いけそうだったのは、speech.cppで動くモデル</a>
+          
+        </li>
+        
+        
+        
+        <li class="toc-item toc-item--h2">
+          <a href="#ji-ding-hakanarianisita" class="toc-link">既定はKanariaにした</a>
+          
+        </li>
+        
+        
+        
+        <li class="toc-item toc-item--h2">
+          <a href="#14ge-bing-bezu-3tukaraxuan-ndemorau" class="toc-link">14個並べず、3つから選んでもらう</a>
+          
+        </li>
+        
+        
+        
+        <li class="toc-item toc-item--h2">
+          <a href="#shi-zhuang-sitekaraqi-duitakoto" class="toc-link">実装してから気づいたこと</a>
+          
+          <ul class="toc-list toc-list--sub">
+            
+            <li class="toc-item toc-item--h3"><a href="#sabupcdece-ruto-yue-3fen-gayue-7miao-ninatuta" class="toc-link">サブPCで測ると、約3分が約7秒になった</a></li>
+            
+            <li class="toc-item toc-item--h3"><a href="#haas-jagazhong-kugan-zitanoha-su-sanoseidehanasasou" class="toc-link">Haas-jaが重く感じたのは、速さのせいではなさそう</a></li>
+            
+            <li class="toc-item toc-item--h3"><a href="#jian-wei-efang-yori-shu-kifang-nowei-igamu-li-tuta" class="toc-link">間違え方より、書き方の違いが目立った</a></li>
+            
+            <li class="toc-item toc-item--h3"><a href="#xuan-ndazhi-hou-ni-mataxin-siimoderugachu-ta" class="toc-link">選んだ直後に、また新しいモデルが出た</a></li>
+            
+          </ul>
+          
+        </li>
+        
+        
+        
+        <li class="toc-item toc-item--h2">
+          <a href="#matome" class="toc-link">まとめ</a>
+          
+        </li>
+        
+        
+      </ul>
+    </nav>
+    
+
+    <blockquote>
+<p>この記事は<a href="https://zenn.dev/frogworks404/articles/d499ebaf4e5430">Zennに掲載した記事</a>の転載です。</p>
+</blockquote>
+<p>ローカルのPCだけで動く、「KoeNote」という日本語の文字起こしアプリを作っています。</p>
+<p>紹介ページ: <a href="https://iwabuchi404.github.io/koe-note-lp/?utm_source=blog">KoeNote</a></p>
+<p><img src="/uploads/2026/12/koenote-main.png" alt="KoeNoteの画面" /></p>
+<p>最初はWhisperで作りました。悪くはなかったのですが、精度と軽さがもうちょっと何とかなるといいな、と思ったまま、しばらく開発が止まっていました。</p>
+<p>最近になって調べ直すと、新しい音声認識モデルがたくさん出ていました。ありがたい反面、多すぎてどれがいいのか分からない状態でした。AIに何度も調べてもらい、いけそうなものを実装しました。</p>
+<p>結果として、普段使いのミニPCで、録音した10分の会議の文字起こしが約3分から約7秒になりました。この記事は、そこまでの過程と、今の時点で選んだモデルの話です。</p>
+<h2 id="whisperhae-kunaikedo-moushao-siqing-kusitai">Whisperは悪くないけど、もう少し軽くしたい</h2>
+<p>動かしたかったのは普段使いのサブPCです。専用のGPUがないミニPCや普通のノートPCで、手軽にローカルで動かせる文字起こしアプリが欲しいというのが作り始めた動機の1つでした。</p>
+<p>最初に使っていたのはfaster-whisperです。モデルはKotoba-Whisperを中心に、Whisperのsmall、medium、largeにも切り替えられるようにしていました。</p>
+<ul>
+<li><strong>small</strong>: 軽いけれど、日本語の精度が厳しい</li>
+<li><strong>medium、Kotoba-Whisper</strong>: 精度は上がるけれど、ちょっと重い</li>
+<li><strong>large</strong>: 精度は魅力的だけれど、専用GPUのない環境では現実的ではない</li>
+</ul>
+<p>しかも、やりたかったのはGoogle MeetやDiscordなどをつなぎながらの文字起こしです。通話アプリと同時に長時間録音するので、余計に重く感じました。</p>
+<p>使えないほどではないけど、どのサイズを選んでも微妙に納得できない。ほかによさそうなものも見つからず、そこで止まってました。</p>
+<h2 id="jiu-siburinidiao-betara-duo-sugitefen-karanai">久しぶりに調べたら、多すぎて分からない</h2>
+<p>2026年の秋に調べ直すと、状況がかなり変わっていました。Qwen3-ASR、Parakeet、Nemotron、VibeVoice、Haas-ja、Kanariaと、知らない名前が次々に出てきます。</p>
+<p>AIに聞けば整理してくれるのですが、聞くたびに一番のおすすめが変わります。</p>
+<table><thead><tr><th>時期</th><th>その時のおすすめ</th></tr></thead><tbody>
+<tr><td>10月初め</td><td>VibeVoice-ASR-Streaming</td></tr>
+<tr><td>11月中旬</td><td>Nemotron 3.5 ASR</td></tr>
+<tr><td>同じ日、ベンチマークのデータを求めたあと</td><td>Parakeet（日本語版）など</td></tr>
+<tr><td>12月中旬</td><td>Kanaria、Haas-ja、Cohere Transcribe 2.0</td></tr>
+</tbody></table>
+<p>では精度の数値で選べばいいかというと、それも簡単ではありません。11モデルを同じ条件で測った<a href="https://zenn.dev/yukobayashi500/articles/849115a7c596f7">比較記事</a>では、読み上げ音声で1位のQwen3-ASR 1.7Bが、テレビ放送の音声では8位でした。<a href="https://neosophie.com/ja/blog/20260226-japanese-asr-benchmark">別の比較</a>では、バラエティやドラマを含む音声で、同じモデルが1位になっています。</p>
+<p>自分でも合成音声8件で試しましたが、Parakeetの誤り率が1.2%、Qwen3-ASR 0.6Bが1.6%でした。どちらもほとんど間違えないので、決め手になりません。</p>
+<p>「これが一番」を探すのは、途中であきらめました。</p>
+<h2 id="ikesoudatutanoha-speech-cppdedong-kumoderu">いけそうだったのは、speech.cppで動くモデル</h2>
+<p>代わりに考えたのが、専用GPUのないPCで無理なく動くかどうかです。PyTorchやCUDAが前提のモデルは、この時点で候補から外れます。</p>
+<p>そこで見つけたのが<a href="https://github.com/nyosegawa/speech.cpp">speech.cpp</a>です。Pythonなしで動き、日本語のモデルにいくつも対応しています。Electronからは子プロセスとして起動し、HTTPで音声を渡せば済みます。</p>
+<p>同じ仕組みの上でモデルを入れ替えられるので、1つに決め打ちしなくてよくなったのも助かりました。どれがいいか分からないなら、入れ替えられるようにしておけばいいわけです。</p>
+<h2 id="ji-ding-hakanarianisita">既定はKanariaにした</h2>
+<p>12月中旬の時点で、speech.cppには15個の音声認識モデルがありました。既定の候補に残ったのは次の3つです。</p>
+<table><thead><tr><th>モデル</th><th>ファイル</th><th>メモリ</th><th>処理速度</th><th>CER</th></tr></thead><tbody>
+<tr><td>Kanaria v1.0（Q8_0）</td><td>0.28GB</td><td>0.41GiB</td><td>156倍速</td><td>6.28%</td></tr>
+<tr><td>Haas-ja v1.0（Q8_0）</td><td>0.66GB</td><td>0.74GiB</td><td>205倍速</td><td>6.13%</td></tr>
+<tr><td>Cohere Transcribe 2.0（Q4_K）</td><td>1.22GB</td><td>1.33GiB</td><td>52.5倍速</td><td>5.77%</td></tr>
+</tbody></table>
+<p>いずれもspeech.cppの公式ドキュメントの値です。メモリと速度はApple M5で測ったものらしいので、WindowsのPCでは変わります。CERは文字の誤り率で、低いほど良い値です。5つの公開データを合わせたasr-ja-benchで測られています。</p>
+<p>KanariaとCohereの差は約0.5ポイントです。1,000文字あたりにすると5文字ほどで、その代わりファイルは4倍以上、メモリは3倍以上になります。</p>
+<p>アプリを初めて起動した人は、まずモデルをダウンロードするので、ファイルの小ささも重要です。精度を最優先にはせず、速さ、サイズ、メモリとのバランスで考えて、既定はKanariaにしました。</p>
+<p>ライセンスで外したものもあります。KLab-ASRは精度も速度も良かったのですが、非商用限定でした。仕事の会議で使われる可能性も考えると、一覧に出すのは避けたほうがよいと判断しました。</p>
+<h2 id="14ge-bing-bezu-3tukaraxuan-ndemorau">14個並べず、3つから選んでもらう</h2>
+<p>とはいえ、精度を優先したい人もいるはずなので、KLab-ASRを除いた14個はどれも使えるようにしました。ただ、最初の画面には並べていません。</p>
+<ul>
+<li><strong>軽量・低負荷</strong>: Kanaria v1.0</li>
+<li><strong>中精度・中負荷</strong>: Haas-ja v1.0</li>
+<li><strong>高精度・高負荷</strong>: Cohere Transcribe 2.0（Q4_K）</li>
+</ul>
+<p>モデル名や量子化の種類を知らなくても選べるように、PCへの負担と精度で分けました。全部のモデルから選びたい人には、詳細設定を用意しています。</p>
+<p><img src="/uploads/2026/12/koenote-model-easy.png" alt="モデルのかんたん設定" /></p>
+<p><img src="/uploads/2026/12/koenote-model-detail.png" alt="モデルの詳細設定" /></p>
+<h2 id="shi-zhuang-sitekaraqi-duitakoto">実装してから気づいたこと</h2>
+<h3 id="sabupcdece-ruto-yue-3fen-gayue-7miao-ninatuta">サブPCで測ると、約3分が約7秒になった</h3>
+<p>実際の会議の録音10分をサブPCで文字起こしして測りました。サブPCはミニPCで、CPUはハイスペックなノートPCにも使われることもあるRyzen7 7840HSです。専用GPUはなく、iGPUとしてRadeon 780Mが内蔵されています。</p>
+<table><thead><tr><th>モデル</th><th>動かした場所</th><th>処理時間</th><th>速さ</th><th>最大メモリ</th></tr></thead><tbody>
+<tr><td>Kotoba-Whisper v2.0（以前の構成）</td><td>CPUのみ</td><td>186.1秒</td><td>3.2倍速</td><td>1,136MB</td></tr>
+<tr><td>Kanaria v1.0</td><td>内蔵GPU</td><td>6.9秒</td><td>86.8倍速</td><td>566MB</td></tr>
+<tr><td>Haas-ja v1.0</td><td>内蔵GPU</td><td>6.4秒</td><td>94.1倍速</td><td>935MB</td></tr>
+<tr><td>Kanaria v1.0</td><td>CPUのみ</td><td>37.1秒</td><td>16.2倍速</td><td>419MB</td></tr>
+<tr><td>Haas-ja v1.0</td><td>CPUのみ</td><td>48.1秒</td><td>12.5倍速</td><td>853MB</td></tr>
+</tbody></table>
+<p>どれもアプリと同じように30秒ごとに区切って処理し、3回測った中央値です。録音は1本だけなので、ほかの音声では変わると思います。</p>
+<p>以前の構成と今の既定（Kanariaを内蔵GPUで動かした場合）を比べると、約27倍の差がありました。ただ、これはモデルを替えた効果だけではありません。</p>
+<ul>
+<li><strong>モデルの違い</strong>: 同じCPUだけで比べると、KanariaはKotoba-Whisperの約5倍速く、メモリは4割弱</li>
+<li><strong>動かす場所の違い</strong>: Kanariaを内蔵GPUで動かすと、CPUだけのときよりさらに5倍以上速い</li>
+</ul>
+<p>以前のfaster-whisperは、CPUだけで動かす設定でした。speech.cppのWindows版は、使えるGPUがあれば内蔵のものでも自動で使います。モデルと動かす場所の両方が変わって、この差になったわけです。</p>
+<p>7840HSの内蔵GPUは、ノートPC向けのCPUの中では強いほうです。それに、同じCPUでも、ノートPCは電力や冷却の都合でもう少し遅くなるかもしれません。それでも普通のノートPCでも実用的なスピードで動くと思います。手元のミニPCではCPUだけで10分の録音が1分かからずに終わりました。</p>
+<h3 id="haas-jagazhong-kugan-zitanoha-su-sanoseidehanasasou">Haas-jaが重く感じたのは、速さのせいではなさそう</h3>
+<p>テストで使い比べていたとき、Haas-jaのほうが少し重い印象がありました。ところが測ってみると、内蔵GPUではHaas-jaのほうがわずかに速いです。</p>
+<p>違いが大きかったのはメモリで、内蔵GPUではKanariaの約1.7倍、CPUだけなら約2倍使っていました。重く感じた理由はこちらかもしれません。</p>
+<h3 id="jian-wei-efang-yori-shu-kifang-nowei-igamu-li-tuta">間違え方より、書き方の違いが目立った</h3>
+<p>結果を見比べると、表記のくせがはっきり分かれました。</p>
+<table><thead><tr><th></th><th>Kanaria</th><th>Haas-ja</th></tr></thead><tbody>
+<tr><td>英単語</td><td>カタカナ（ピーアール）</td><td>アルファベット（PR）</td></tr>
+<tr><td>数字</td><td>漢数字（二百）</td><td>算用数字（200）</td></tr>
+</tbody></table>
+<p>Kanariaは「えーと」のような言葉も残す傾向が強く、そのまま議事録として読むなら、Haas-jaのほうが読みやすい場面もありそうです。速さやCERの数字だけを見ていると、ここには気づけないポイントです。</p>
+<h3 id="xuan-ndazhi-hou-ni-mataxin-siimoderugachu-ta">選んだ直後に、また新しいモデルが出た</h3>
+<p>12月19日のspeech.cpp v0.20.0で、Haas-ja v1.5が使えるようになりました。</p>
+<table><thead><tr><th>モデル</th><th>ファイル</th><th>メモリ</th><th>CER</th></tr></thead><tbody>
+<tr><td>Haas-ja v1.5（Q4_K）</td><td>0.38GB</td><td>0.50GiB</td><td>5.22%</td></tr>
+<tr><td>Cohere Transcribe 2.0（Q4_K）</td><td>1.22GB</td><td>1.33GiB</td><td>5.77%</td></tr>
+</tbody></table>
+<p>同じベンチマークで、「高精度・高負荷」に置いたCohereより小さく、誤りも少なくなっています。おそらく今後も定期的に新しいモデルが登場すると思うので、かんたん設定の3択の中身は、定期的な見直しが必要かもしれません。</p>
+<h2 id="matome">まとめ</h2>
+<p>Whisperで止まっていたところから、普段使いのミニPCで軽く動かせるところまでは来ました。</p>
+<p>一番いいモデルがどれかは、結局よく分かっていません。選んだそばから新しいものが出るので、しばらくはこの状態が続きそうです。今は、軽さと精度のバランスがよさそうなものを既定にして、あとから入れ替えられるようにしておく、くらいがちょうどいいと思っています。</p>
+<hr />
+<p>KoeNoteはWindows用の録音・文字起こしアプリです。初回にモデルをダウンロードした後はオフラインで動きます。無料で使えるので使ってみてもらえると嬉しいです。</p>
+<p>ソースコードはMITで公開しています。</p>
+<ul>
+<li>Microsoft Store: <a href="https://apps.microsoft.com/detail/9pjnqcb1fgnd?cid=blog">KoeNoteを入手（無料）</a></li>
+<li>紹介ページ: <a href="https://iwabuchi404.github.io/koe-note-lp/?utm_source=blog">KoeNote</a></li>
+<li>GitHub: <a href="https://github.com/iwabuchi404/koe-note">iwabuchi404/koe-note</a></li>
+<li>製作物ページ: <a href="/projects/koenote/">KoeNote</a></li>
+</ul>
+
+
+    
+    
+    <div class="prose-end-guard" aria-hidden="true"></div>
+    
+  </article>
+
+  <aside class="article-side">
+    
+    
+    <div class="project-card project-card--side">
+      <div class="project-card-band">PROJECT</div>
+      <div class="project-card-name-row">
+        <span class="project-card-name">KoeNote</span>
+        <span class="status-stamp status-stamp--sm">IN SERVICE</span>
+      </div>
+      <p class="project-card-desc">会議やメモを録音して、PCの中だけで文字にするWindowsアプリ。専用GPUのないPCでも動き、無料で使える。</p>
+      <a href="https:&#x2F;&#x2F;frog404.work&#x2F;projects&#x2F;koenote&#x2F;" class="project-card-link">製作物ページへ →</a>
+    </div>
+    
+  </aside>
+</div>
+
+
+
+<div class="project-card project-card--flow">
+  <div class="project-card-band">PROJECT</div>
+  <div class="project-card-name-row">
+    <span class="project-card-name">KoeNote</span>
+    <span class="status-stamp status-stamp--sm">IN SERVICE</span>
+  </div>
+  <p class="project-card-desc">会議やメモを録音して、PCの中だけで文字にするWindowsアプリ。専用GPUのないPCでも動き、無料で使える。</p>
+  <a href="https:&#x2F;&#x2F;frog404.work&#x2F;projects&#x2F;koenote&#x2F;" class="project-card-link">製作物ページへ →</a>
+</div>
+
+
+
+<nav class="prevnext" aria-label="前後の記録">
+  <div class="prevnext-cell prevnext-prev">
+    
+    <a href="https:&#x2F;&#x2F;frog404.work&#x2F;log&#x2F;2026-11-22-ocaml-webui&#x2F;" class="prevnext-link">
+      <span class="prevnext-label">← PREV · No.012</span>
+      <span class="prevnext-title">10年前に挫折したOCamlで、WebUIランタイム「ocaml-webui」を作っている話</span>
+    </a>
+    
+  </div>
+  <div class="prevnext-cell prevnext-next">
+    
+    <span class="prevnext-label prevnext-label--disabled">NEXT →</span>
+    <span class="prevnext-none">これが最新の記録です。</span>
+    
+  </div>
+</nav>
+
+
+    <footer class="colophon">
+  <div class="colophon-band">COLOPHON</div>
+  <div class="colophon-name">frogworks404 — 制作・実験記録</div>
+  <div class="colophon-item colophon-item--built">BUILT WITH Fubako + Zola</div>
+  <div class="colophon-row">
+    <span class="colophon-item">© 2024–2026</span>
+    <a href="https://frog404.work/log/atom.xml" class="colophon-rss" target="_blank" rel="noopener noreferrer">RSS ↗</a>
+  </div>
+</footer>
+
+  </main>
+
+</div>
+</body>
+</html>
